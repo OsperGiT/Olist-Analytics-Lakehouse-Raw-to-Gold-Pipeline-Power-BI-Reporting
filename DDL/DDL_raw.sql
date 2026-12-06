@@ -1,5 +1,7 @@
 BEGIN;
 
+CREATE SCHEMA IF NOT EXISTS raw;
+
 CREATE TABLE raw.customers (
 customer_id TEXT,
 customer_unique_id TEXT,
