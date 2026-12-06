@@ -576,8 +576,8 @@ Portfolio/
 │   ├── DDL_silver.sql                 # 11 таблиц слоя silver
 │   └── DDL_gold.sql                   # 4 измерения + 3 факта
 ├── insert_pipelines/
-│   ├── silver_insert_pipline.sql      # загрузка silver (идемпотентная)
-│   ├── silver_insert_pipline — old.sql # первая версия пайплайна
+│   ├── silver_insert_pipeline.sql      # загрузка silver (идемпотентная)
+│   ├── silver_insert_pipeline — old.sql # первая версия пайплайна
 │   └── gold_insert_pipeline.sql       # загрузка gold
 ├── data_investigation/
 │   ├── customer_investigation.sql
@@ -611,8 +611,22 @@ Portfolio/
 
 **Требования:** PostgreSQL 14+, `psql`, расширение `unaccent`, pgAdmin 4 (опционально, для ERD), Power BI Desktop (для открытия `olist_report.pbit`).
 
-1. Скачайте датасет с Kaggle и положите CSV в `data_raw_csv/`.
-2. Создайте базу и включите расширение:
+1. Склонируйте репозиторий в нужную директорию и перейдите в его корень:
+
+```bash
+git clone https://github.com/OsperGiT/Olist-Analytics-Lakehouse-Raw-to-Gold-Pipeline-Power-BI-Reporting
+cd Olist-Analytics-Lakehouse-Raw-to-Gold-Pipeline-Power-BI-Reporting
+```
+
+2. Скачайте [датасет](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) с Kaggle и положите (разархивируйте) CSV-файлы в `data_raw_csv/`.
+
+3. Из корня репозитория подключитесь к служебной базе `postgres` (потребуется пароль пользователя `postgres`, заданный при установке):
+
+```bash
+psql -U postgres -d postgres
+```
+
+4. Создайте базу и включите расширение:
 
 ```sql
 -- подключившись к служебной базе postgres
@@ -623,7 +637,7 @@ CREATE EXTENSION IF NOT EXISTS unaccent;
 
 > Если расширение `unaccent` недоступно, установите `postgresql-contrib` или попросите администратора БД включить его.
 
-3. Выполните скрипты по порядку из корня репозитория:
+5. Выполните скрипты по порядку из корня репозитория:
 
 ```sql
 \set ON_ERROR_STOP on
@@ -641,14 +655,14 @@ CREATE EXTENSION IF NOT EXISTS unaccent;
 \copy raw.product_category_name_translation FROM 'data_raw_csv/product_category_name_translation.csv' WITH (FORMAT csv, HEADER true, ENCODING 'utf-8');
 
 \i DDL/DDL_silver.sql
-\i insert_pipelines/silver_insert_pipline.sql
+\i insert_pipelines/silver_insert_pipeline.sql
 
 \i DDL/DDL_gold.sql
 \i insert_pipelines/gold_insert_pipeline.sql
 \i gold_indexes.sql
 ```
 
-4. Проверьте результат:
+6. Проверьте результат:
 
 ```sql
 SELECT schemaname, relname AS table_name, n_live_tup AS row_count
@@ -659,7 +673,7 @@ ORDER BY schemaname, relname;
 
 > Пути в `\copy` указаны относительно рабочей директории `psql`. Запускайте команды из корня проекта или замените пути на абсолютные.
 
-5. Откройте шаблон `olist_report.pbit` в Power BI Desktop и подключитесь к PostgreSQL.
+7. Откройте шаблон `olist_report.pbit` в Power BI Desktop и подключитесь к PostgreSQL.
 
    При первом запуске Power BI может показать уведомления об ошибках в запросах — это ожидаемо, если база ещё не подключена или в ней нет данных. Просто закройте окно ошибок и продолжите подключение.
 

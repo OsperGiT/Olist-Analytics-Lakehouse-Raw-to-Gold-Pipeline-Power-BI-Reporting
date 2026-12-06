@@ -1,4 +1,5 @@
-data_raw_csv/
+data_raw_csv/*
+!data_raw_csv/.gitkeep
 project_report.docx
 olist_report.pbix
 
