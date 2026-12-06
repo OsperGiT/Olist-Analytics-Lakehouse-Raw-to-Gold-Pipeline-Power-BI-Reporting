@@ -609,7 +609,7 @@ Portfolio/
 
 ## Как воспроизвести
 
-**Требования:** PostgreSQL 14+, `psql`, расширение `unaccent`, pgAdmin 4 (опционально, для ERD), Power BI Desktop (опционально).
+**Требования:** PostgreSQL 14+, `psql`, расширение `unaccent`, pgAdmin 4 (опционально, для ERD), Power BI Desktop (для открытия `olist_report.pbit`).
 
 1. Скачайте датасет с Kaggle и положите CSV в `data_raw_csv/`.
 2. Создайте базу и включите расширение:
@@ -658,6 +658,27 @@ ORDER BY schemaname, relname;
 ```
 
 > Пути в `\copy` указаны относительно рабочей директории `psql`. Запускайте команды из корня проекта или замените пути на абсолютные.
+
+5. Откройте шаблон `olist_report.pbit` в Power BI Desktop и подключитесь к PostgreSQL.
+
+   При первом запуске Power BI может показать уведомления об ошибках в запросах — это ожидаемо, если база ещё не подключена или в ней нет данных. Просто закройте окно ошибок и продолжите подключение.
+
+   Если PostgreSQL запущен локально, заполните поля как на скриншоте:
+
+   - **Server:** `localhost`
+   - **Database:** `olist_dw`
+   - **Connectivity mode:** `Import`
+   - **Authentication kind:** `Basic`
+   - **Username:** `postgres`
+   - **Password:** ваш пароль
+   - **Privacy Level:** `None`
+
+   ![Заполнение полей подключения к PostgreSQL](docs/powerbi/00_connection_settings.png)
+
+   После подключения импортируйте **все таблицы схемы `gold`**:
+   `dim_orders`, `dim_customers`, `dim_sellers`, `dim_products`, `fact_order_items`, `fact_order_payments`, `fact_order_reviews`.
+
+   Затем нажмите **Refresh**. Если Power BI попросит — обновите меры и отчёт.
 
 ---
 
